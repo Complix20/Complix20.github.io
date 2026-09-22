@@ -1,0 +1,114 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=JetBrains+Mono:wght@300;400;500;600&family=Geist:wght@300;400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #0C0B09;
+  --ink-elev: #131210;
+  --bone: #E8E4D8;
+  --bone-dim: #8A8578;
+  --gold: #FED130;
+  --grid: rgba(232, 228, 216, 0.045);
+  --hairline: rgba(232, 228, 216, 0.12);
+  color-scheme: dark;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  background: var(--ink);
+  color: var(--bone);
+  font-family: "Geist", system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* Selection */
+::selection { background: var(--gold); color: var(--ink); }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(232, 228, 216, 0.08); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(232, 228, 216, 0.16); }
+
+/* Grid backdrop utility */
+.bg-hairgrid {
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 88px 88px;
+}
+
+.bg-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.91 0 0 0 0 0.89 0 0 0 0 0.85 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.hairline { border-color: var(--hairline); }
+
+/* LED pulse */
+@keyframes led-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+  50% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); }
+}
+.led-live {
+  animation: led-pulse 2.2s ease-in-out infinite;
+}
+
+/* Marquee */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.marquee { animation: marquee 55s linear infinite; }
+
+/* Serif italic slant helper */
+.slant { font-family: "Fraunces", serif; font-style: italic; font-variation-settings: "opsz" 144, "SOFT" 100; }
+
+/* Overline label */
+.overline {
+  font-family: "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  font-size: 10.5px;
+  color: var(--bone-dim);
+}
+
+/* Number ticker */
+.num { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+
+/* Section number chip */
+.chip {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: var(--bone-dim);
+  text-transform: uppercase;
+}
+
+/* Reveal utility — content is visible by default; GSAP animates in on scroll
+   with `immediateRender: false` so nothing stays hidden if a trigger misses. */
+.reveal, .reveal-group > * { will-change: transform, opacity; }
+
+/* Diagonal gold underline for links */
+.linkline {
+  background-image: linear-gradient(to right, var(--gold), var(--gold));
+  background-size: 0 1px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size .4s ease;
+  padding-bottom: 2px;
+}
+.linkline:hover { background-size: 100% 1px; }
+
+/* Soft focus ring */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
