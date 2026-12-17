@@ -45,7 +45,9 @@ src/
     LiveClock.tsx      # America/Lima ticking clock
     Marquee.tsx        # Editorial serif marquee
 public/
-  CV_ALEJANDRO_CABERO_EN_2026.pdf
+  cv/
+    CV_ALEJANDRO_CABERO_EN.pdf
+    CV_ALEJANDRO_CABERO_ES.pdf
   favicon.svg
 ```
 
