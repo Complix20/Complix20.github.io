@@ -12,7 +12,7 @@ Personal portfolio for **Alejandro Cabero Nacimento** — SIEM Analyst & Securit
 - **@splinetool/react-spline** available if you want to swap the hero for a Spline scene
 - Fonts: **Fraunces** (display), **JetBrains Mono** (technical), **Geist** (body)
 - Bilingual EN / ES with a live toggle
-- CV PDF served from `/CV_ALEJANDRO_CABERO_EN_2026.pdf`
+- CV PDFs served per language from `/cv/CV_ALEJANDRO_CABERO_EN.pdf` and `/cv/CV_ALEJANDRO_CABERO_ES.pdf` (files live in `public/cv/`)
 
 ## Local development
 
