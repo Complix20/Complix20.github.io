@@ -24,7 +24,7 @@ export const t = {
       role: "SIEM Analyst & Security Engineer",
       also: "Co-founder & CTO",
       also_of: "Monedita",
-      lede: "Deploys, administers and hardens SIEM platforms and their cloud infrastructure (Azure, GCP) and on-prem for a 24×7 CyberSOC. Ships a peruvian fintech on the side.",
+      lede: "Deploys, administers and hardens SIEM platforms and their cloud infrastructure (Azure, GCP) and on-prem for a 24×7 CyberSOC. Ships a Peruvian fintech on the side.",
       cta_work: "Selected work",
       cta_cv: "Download CV",
     },
@@ -32,10 +32,10 @@ export const t = {
       label: "Now",
       title: "Currently",
       soc: "Running distributed Wazuh/OpenSearch clusters, FortiSIEM HA and custom detection content for six corporate clients at NetProvider's CyberSOC.",
-      moni: "Building Monedita — a peruvian personal-finance app with an AI advisor (Moni) on GPT-OSS 120B, Supabase and Edge Functions.",
+      moni: "Building Monedita — a Peruvian personal-finance app with an AI advisor (Moni) on GPT-OSS 120B, Supabase and Edge Functions.",
       thesis: "ML pipeline (Random Forest / XGBoost / LightGBM) on 1,286 real SOC tickets. AUC 0.852 for false-positive prediction.",
     },
-    work: { label: "Selected work", title: "Selected work · 2024 – 2026" },
+    work: { label: "Selected work", title: "Selected work · 2025 – 2026" },
     exp: { label: "Experience", title: "Track record" },
     research: {
       label: "Research",
@@ -83,7 +83,7 @@ export const t = {
       moni: "Construyendo Monedita — app peruana de finanzas personales con asesora IA (Moni) sobre GPT-OSS 120B, Supabase y Edge Functions.",
       thesis: "Pipeline ML (Random Forest / XGBoost / LightGBM) sobre 1,286 tickets reales del SOC. AUC 0.852 en predicción de falsos positivos.",
     },
-    work: { label: "Proyectos", title: "Proyectos seleccionados · 2024 – 2026" },
+    work: { label: "Proyectos", title: "Proyectos seleccionados · 2025 – 2026" },
     exp: { label: "Experiencia", title: "Trayectoria" },
     research: {
       label: "Tesis",
@@ -136,13 +136,13 @@ export const experience = [
       "Recovered ~6 days of missing alerts via a custom Python re-ingestion script on the OpenSearch Bulk API. Resolved a 96 GB Filebeat backlog.",
     ],
     body_es: [
-      "Administra la infraestructura cloud en Azure que aloja las plataformas SIEM del CyberSOC: tiering de almacenamiento, políticas de ciclo de vida de datos y operación diaria de los clústeres.",
-      "Implementa infraestructura SIEM on-premise en las sedes de los clientes (Wazuh, FortiSIEM, incluido un despliegue en HA): instalación, configuración y documentación.",
-      "Aplica hardening a la infraestructura de las plataformas SIEM desplegadas.",
-      "Opera un clúster distribuido Wazuh/OpenSearch en Azure (2 servidores, 3 indexers, nodo cold) para seis clientes corporativos en un SOC 24×7.",
-      "Desplegó FortiSIEM 7.3.2 → 7.5.0 para dos clientes: HA con appliances FSM-2200G + ~100 spokes SD-WAN, más un all-in-one sobre Proxmox.",
-      "Escribió +100 reglas y decoders para Cortex XDR, SentinelOne, FortiGate, Windows AD, O365, Cisco ISE, GCP Audit Logs y SQL Server.",
-      "Recuperó ~6 días de alertas perdidas con un script Python propio sobre la API Bulk de OpenSearch. Resolvió un backlog de 96 GB en Filebeat.",
+      "Administro la infraestructura cloud en Azure que aloja las plataformas SIEM del CyberSOC: tiering de almacenamiento, políticas de ciclo de vida de datos y operación diaria de los clústeres.",
+      "Implemento infraestructura SIEM on-premise en las sedes de los clientes (Wazuh, FortiSIEM, incluido un despliegue en HA): instalación, configuración y documentación.",
+      "Aplico hardening a la infraestructura de las plataformas SIEM desplegadas.",
+      "Opero un clúster distribuido Wazuh/OpenSearch en Azure (2 servidores, 3 indexers, nodo cold) para seis clientes corporativos en un SOC 24×7.",
+      "Desplegué FortiSIEM 7.3.2 → 7.5.0 para dos clientes: HA con appliances FSM-2200G + ~100 spokes SD-WAN, más un all-in-one sobre Proxmox.",
+      "Escribí +100 reglas y decoders para Cortex XDR, SentinelOne, FortiGate, Windows AD, O365, Cisco ISE, GCP Audit Logs y SQL Server.",
+      "Recuperé ~6 días de alertas perdidas con un script Python propio sobre la API Bulk de OpenSearch. Resolví un backlog de 96 GB en Filebeat.",
     ],
     wins_en: [
       "First operational SIEM in Peru for NetProvider — 80% faster incident response.",
@@ -167,12 +167,29 @@ export const experience = [
     body_en: [
       "24×7 monitoring of SIEM/SOAR-integrated sources (EDR/XDR, FW, Cloud, Email, IAM/UEBA), ticket triage by risk/SLA.",
       "Supported ethical hacking and vulnerability assessments for NetProvider Chile (black-box, grey-box, OWASP Top 10).",
-      "Implemented NetProvider Peru's first multi-tenant SIEM across Azure, AWS and GCP.",
     ],
     body_es: [
-      "Monitoreo 24×7 de fuentes integradas al SIEM/SOAR (EDR/XDR, FW, Cloud, Email, IAM/UEBA), triage de tickets por riesgo/SLA.",
-      "Apoyo en ethical hacking y evaluaciones de vulnerabilidades para NetProvider Chile (black-box, grey-box, OWASP Top 10).",
-      "Implementó el primer SIEM multi-tenant de NetProvider Perú a través de Azure, AWS y GCP.",
+      "Monitoreé 24×7 fuentes integradas al SIEM/SOAR (EDR/XDR, FW, Cloud, Email, IAM/UEBA) e hice triage de tickets por riesgo/SLA.",
+      "Apoyé en ethical hacking y evaluaciones de vulnerabilidades para NetProvider Chile (black-box, grey-box, OWASP Top 10).",
+    ],
+  },
+  {
+    id: "monedita",
+    company: "Monedita.pe",
+    role_en: "Co-founder & CTO",
+    role_es: "Cofundador y CTO",
+    where: "Lima, Peru · Remote",
+    where_es: "Lima, Perú · Remoto",
+    from: "2026",
+    to_en: "Present",
+    to_es: "Hoy",
+    body_en: [
+      "Builds and runs the platform end to end: React + TypeScript frontend, Supabase Postgres with Row Level Security, Deno Edge Functions and an AI advisor (Moni) on GPT-OSS 120B.",
+      "Owns application security: AES-256 encrypted OAuth tokens, strict CSP, OWASP ZAP / Burp Suite audits, 189 automated test files, compliance docs for Google CASA and Law 29733.",
+    ],
+    body_es: [
+      "Construyo y opero la plataforma de punta a punta: frontend en React + TypeScript, Supabase Postgres con Row Level Security, Deno Edge Functions y una asesora IA (Moni) sobre GPT-OSS 120B.",
+      "Soy responsable de la seguridad de la aplicación: tokens OAuth cifrados con AES-256, CSP estricta, auditorías con OWASP ZAP / Burp Suite, 189 archivos de pruebas automatizadas y documentación de cumplimiento para Google CASA y la Ley 29733.",
     ],
   },
   {
@@ -191,11 +208,11 @@ export const experience = [
       "Automated IT processes and optimized enterprise architectures aligned with security guidelines.",
     ],
     body_es: [
-      "Implementó infraestructura segura sobre OCI y Azure aplicando estándares de seguridad del CoE.",
-      "Automatizó procesos de TI y optimizó arquitecturas empresariales alineadas a lineamientos de seguridad.",
+      "Implementé infraestructura segura sobre OCI y Azure aplicando estándares de seguridad del CoE.",
+      "Automaticé procesos de TI y optimicé arquitecturas empresariales alineadas a lineamientos de seguridad.",
     ],
     wins_en: ["Redesigned provider assistance architecture — international assistance usage +70%."],
-    wins_es: ["Rediseñó la arquitectura de asistencia de proveedores — uso de asistencia internacional +70%."],
+    wins_es: ["Rediseñé la arquitectura de asistencia de proveedores — uso de asistencia internacional +70%."],
   },
   {
     id: "ulima",
@@ -226,7 +243,7 @@ export const projects = [
     security_es: "Seguridad: Row Level Security (121 políticas), tokens OAuth cifrados con AES-256, CSP estricta, auditoría de vulnerabilidades con OWASP ZAP y Burp Suite, 189 archivos de pruebas automatizadas; documentación de cumplimiento para Google CASA y la Ley 29733 de Perú.",
     tags: ["React", "TypeScript", "Supabase", "GPT-OSS 120B", "Tailwind", "Edge Functions"],
     href: "https://web.moneditaapp.com/",
-    year: "2024 —",
+    year: "2026",
     featured: true,
   },
   {
@@ -283,11 +300,11 @@ export const projects = [
 ];
 
 export const stack = {
-  siem: ["Wazuh", "FortiSIEM", "Elastic", "QRadar", "Microsoft Sentinel", "OpenSearch", "Filebeat"],
+  siem: ["Wazuh", "FortiSIEM", "QRadar", "Microsoft Sentinel", "OpenSearch", "Filebeat"],
   cloud: ["Azure", "AWS", "GCP", "OCI", "Blob Storage", "Pub/Sub", "IAM / RBAC"],
   sec: ["Cortex XDR", "SentinelOne", "FortiGate", "Cisco ISE", "FortiAnalyzer", "GuardDuty", "Burp Suite Pro", "Nessus", "OWASP ZAP"],
   code: ["Python", "TypeScript", "React", "Bash", "PowerShell", "SQL", "C++", "Java"],
-  ops: ["Jira", "Git", "Parrot OS", "Kali Linux", "Supabase", "Docker"],
+  ops: ["Jira", "Git", "Parrot OS", "Kali Linux", "Supabase"],
 };
 
 export const certifications = [

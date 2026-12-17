@@ -57,7 +57,7 @@ export default function App() {
     if (prefersReducedMotion()) {
       // No animation: show final counter values right away
       rootRef.current?.querySelectorAll<HTMLElement>(".count").forEach((el) => {
-        el.textContent = el.dataset.to ?? "0";
+        el.textContent = formatCount(Number(el.dataset.to ?? "0"), el);
       });
       return;
     }
@@ -110,7 +110,7 @@ export default function App() {
           ease: "power2.out",
           scrollTrigger: { trigger: el, start: "top 95%", once: true },
           onUpdate: () => {
-            el.textContent = Math.round(obj.v).toString();
+            el.textContent = formatCount(obj.v, el);
           },
         });
       });
@@ -219,7 +219,7 @@ export default function App() {
             <div className="hero-cta mt-10 flex flex-wrap items-center gap-4">
               <a
                 href="#work"
-                className="group inline-flex items-center gap-3 bg-gold text-ink-900 px-5 py-3 font-mono text-xs uppercase tracking-widest hover:-translate-y-0.5 transition-transform"
+                className="group inline-flex items-center gap-3 border border-transparent bg-gold text-ink-900 px-5 py-3 font-mono text-xs leading-none uppercase tracking-widest"
               >
                 {t.hero.cta_work}
                 <span className="transition-transform group-hover:translate-x-1">→</span>
@@ -228,7 +228,7 @@ export default function App() {
                 href={meta.cv[lang]}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-3 border hairline px-5 py-3 font-mono text-xs uppercase tracking-widest text-bone-100 hover:border-gold hover:text-gold transition-colors"
+                className="inline-flex items-center gap-3 border hairline px-5 py-3 font-mono text-xs leading-none uppercase tracking-widest text-bone-100 hover:border-gold hover:text-gold transition-colors"
               >
                 {t.hero.cta_cv}
                 <span>↗</span>
@@ -297,8 +297,8 @@ export default function App() {
             </div>
             <div className="eyebrow reveal max-w-xs">
               {lang === "en"
-                ? "2024 — 2026 · SIEM implementations, cloud security, fintech product."
-                : "2024 — 2026 · Implementaciones SIEM, seguridad cloud, producto fintech."}
+                ? "2025 — 2026 · SIEM implementations, cloud security, fintech product."
+                : "2025 — 2026 · Implementaciones SIEM, seguridad cloud, producto fintech."}
             </div>
           </div>
 
@@ -356,8 +356,8 @@ export default function App() {
           </div>
           <div className="col-span-12 md:col-span-6">
             <div className="grid grid-cols-2 gap-4 reveal-group">
-              <Metric big={<><span className="count" data-to="852">0</span>/1000</>} label={lang === "en" ? "AUC · FP prediction" : "AUC · Predicción de FP"} sub="Random Forest" />
-              <Metric big={<><span className="count" data-to="970">0</span>/1000</>} label={lang === "en" ? "AUC · Criticality" : "AUC · Criticidad"} sub="XGBoost" />
+              <Metric big={<span className="count" data-to="0.852" data-decimals="3">0.000</span>} label={lang === "en" ? "AUC · FP prediction" : "AUC · Predicción de FP"} sub="Random Forest" />
+              <Metric big={<span className="count" data-to="0.97" data-decimals="2">0.00</span>} label={lang === "en" ? "AUC · Criticality" : "AUC · Criticidad"} sub="XGBoost" />
               <Metric big={<><span className="count" data-to="1286">0</span></>} label={lang === "en" ? "Real Jira tickets" : "Tickets Jira reales"} sub={lang === "en" ? "Training set" : "Set de entrenamiento"} />
               <Metric big={<><span className="count" data-to="3">0</span></>} label={lang === "en" ? "ML models" : "Modelos de ML"} sub="RF · XGB · LGBM" />
             </div>
@@ -649,7 +649,7 @@ function ExperienceRow({ e, lang }: { e: ExpItem; lang: Lang }) {
 function Metric({ big, label, sub }: { big: React.ReactNode; label: string; sub: string }) {
   return (
     <div className="border hairline p-6">
-      <div className="font-display text-4xl md:text-5xl num text-bone-100 leading-none">
+      <div className="num text-4xl md:text-5xl text-bone-100 leading-none">
         {big}
       </div>
       <div className="mt-4 eyebrow">{label}</div>
@@ -690,6 +690,12 @@ function ContactLine({ label, value, href }: { label: string; value: string; hre
       )}
     </div>
   );
+}
+
+// Counters render whole numbers unless the element sets data-decimals
+function formatCount(v: number, el: HTMLElement) {
+  const decimals = Number(el.dataset.decimals ?? "0");
+  return decimals > 0 ? v.toFixed(decimals) : Math.round(v).toString();
 }
 
 function prefersReducedMotion() {
