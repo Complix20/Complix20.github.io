@@ -7,26 +7,22 @@ import { useEffect, useRef } from "react";
  */
 export default function HeroScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const rafRef = useRef<number>();
 
   useEffect(() => {
     let disposed = false;
-    let renderer: any;
+    let cleanup: (() => void) | undefined;
 
     (async () => {
       const THREE = await import("three");
       if (disposed || !canvasRef.current) return;
 
       const canvas = canvasRef.current;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const scene = new THREE.Scene();
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      const camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
-      camera.position.set(0, 0, 6.4);
+      const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
 
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(w, h, false);
 
       // Wireframe orb
       const geo = new THREE.IcosahedronGeometry(1.85, 3);
@@ -65,6 +61,23 @@ export default function HeroScene() {
       const particles = new THREE.Points(particleGeo, particleMat);
       scene.add(particles);
 
+      // Pull the camera back on narrow (portrait) canvases so the shard,
+      // which drifts out to x≈2, never gets clipped at the edge.
+      const SHARD_REACH = 2.1;
+      const SHARD_DEPTH = 0.6;
+      const halfFovTan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      let baseZ = 6.4;
+      const fit = () => {
+        const w = canvas.clientWidth || 1;
+        const h = canvas.clientHeight || 1;
+        camera.aspect = w / h;
+        baseZ = Math.max(6.4, SHARD_DEPTH + SHARD_REACH / (halfFovTan * camera.aspect));
+        camera.position.z = baseZ;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      };
+      fit();
+
       // Pointer parallax
       let px = 0;
       let py = 0;
@@ -73,20 +86,10 @@ export default function HeroScene() {
         px = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
         py = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
       };
-      window.addEventListener("pointermove", onPointer);
-
-      const onResize = () => {
-        const nw = canvas.clientWidth;
-        const nh = canvas.clientHeight;
-        camera.aspect = nw / nh;
-        camera.updateProjectionMatrix();
-        renderer.setSize(nw, nh, false);
-      };
-      window.addEventListener("resize", onResize);
 
       const start = performance.now();
-      const tick = () => {
-        const t = (performance.now() - start) / 1000;
+      let raf: number | undefined;
+      const renderFrame = (t: number) => {
         mesh.rotation.y = t * 0.16;
         mesh.rotation.x = t * 0.08;
         inner.rotation.y = -t * 0.24;
@@ -102,20 +105,50 @@ export default function HeroScene() {
         camera.lookAt(0, 0, 0);
 
         renderer.render(scene, camera);
-        rafRef.current = requestAnimationFrame(tick);
       };
-      tick();
+      const tick = () => {
+        renderFrame((performance.now() - start) / 1000);
+        raf = requestAnimationFrame(tick);
+      };
+      const play = () => {
+        if (raf === undefined) raf = requestAnimationFrame(tick);
+      };
+      const pause = () => {
+        if (raf !== undefined) cancelAnimationFrame(raf);
+        raf = undefined;
+      };
 
-      return () => {
+      const onResize = () => {
+        fit();
+        if (reduceMotion) renderFrame(2);
+      };
+      window.addEventListener("resize", onResize);
+
+      let observer: IntersectionObserver | undefined;
+      if (reduceMotion) {
+        // A single still frame, no animation loop
+        renderFrame(2);
+      } else {
+        window.addEventListener("pointermove", onPointer);
+        // Only animate while the hero is on screen
+        observer = new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : pause()));
+        observer.observe(canvas);
+      }
+
+      cleanup = () => {
+        pause();
+        observer?.disconnect();
         window.removeEventListener("pointermove", onPointer);
         window.removeEventListener("resize", onResize);
+        [geo, wire, innerGeo, shardGeo, particleGeo].forEach((g) => g.dispose());
+        [mat, innerMat, shardMat, particleMat].forEach((m) => m.dispose());
+        renderer.dispose();
       };
     })();
 
     return () => {
       disposed = true;
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (renderer) renderer.dispose?.();
+      cleanup?.();
     };
   }, []);
 

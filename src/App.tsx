@@ -19,11 +19,26 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
   const [lang, setLang] = useState<Lang>("en");
+  const [menuOpen, setMenuOpen] = useState(false);
   const t = translations[lang];
   const rootRef = useRef<HTMLDivElement>(null);
 
+  // Keep <html lang> in sync with the EN/ES toggle
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  // Close the mobile menu with Escape
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
   // Lenis smooth scroll · driven by gsap.ticker so ScrollTrigger stays in sync
   useEffect(() => {
+    if (prefersReducedMotion()) return;
     const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
     lenis.on("scroll", ScrollTrigger.update);
     const tickerCb = (time: number) => lenis.raf(time * 1000);
@@ -39,6 +54,13 @@ export default function App() {
 
   // GSAP reveals
   useLayoutEffect(() => {
+    if (prefersReducedMotion()) {
+      // No animation: show final counter values right away
+      rootRef.current?.querySelectorAll<HTMLElement>(".count").forEach((el) => {
+        el.textContent = el.dataset.to ?? "0";
+      });
+      return;
+    }
     const ctx = gsap.context(() => {
       // Hero
       gsap
@@ -106,7 +128,7 @@ export default function App() {
         <div className="mx-auto max-w-[1440px] px-6 md:px-10 py-4 flex items-center gap-6">
           <a href="#top" className="flex items-center gap-3 group">
             <span className="grid place-items-center h-7 px-2 border border-gold-line bg-gold/10 text-gold font-mono text-[10.5px] tracking-widest leading-none">AC</span>
-            <span className="overline">Alejandro Cabero · 2026</span>
+            <span className="eyebrow hidden sm:inline">Alejandro Cabero · 2026</span>
           </a>
           <nav className="hidden md:flex items-center gap-6 ml-6">
             <NavLink href="#work">{t.nav.work}</NavLink>
@@ -116,13 +138,46 @@ export default function App() {
             <NavLink href="#contact">{t.nav.contact}</NavLink>
           </nav>
           <div className="ml-auto flex items-center gap-4">
-            <div className="hidden sm:flex items-center gap-2 overline">
+            <div className="hidden sm:flex items-center gap-2 eyebrow">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-signal-green led-live" />
               LIMA · <LiveClock />
             </div>
             <LangSwitch lang={lang} setLang={setLang} />
+            <button
+              type="button"
+              className="md:hidden grid place-items-center w-9 h-9 border hairline text-bone-100 hover:text-gold hover:border-gold transition-colors"
+              aria-label={menuOpen ? (lang === "en" ? "Close menu" : "Cerrar menú") : (lang === "en" ? "Open menu" : "Abrir menú")}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <span aria-hidden="true" className="font-mono text-base leading-none">{menuOpen ? "×" : "≡"}</span>
+            </button>
           </div>
         </div>
+        {menuOpen && (
+          <nav id="mobile-nav" className="md:hidden border-t hairline bg-ink-900/95">
+            <ul className="px-6 py-4 flex flex-col">
+              {([
+                ["#work", t.nav.work],
+                ["#experience", t.nav.experience],
+                ["#research", t.nav.research],
+                ["#stack", t.nav.stack],
+                ["#contact", t.nav.contact],
+              ] as const).map(([href, label]) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    className="block py-3 eyebrow text-bone-100 hover:text-gold transition-colors"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </header>
 
       {/* Hero */}
@@ -134,7 +189,7 @@ export default function App() {
 
         <div className="relative mx-auto max-w-[1440px] px-6 md:px-10 grid grid-cols-12 gap-6">
           <div className="col-span-12 lg:col-span-7 flex flex-col">
-            <div className="hero-overline flex items-center gap-3 overline">
+            <div className="hero-overline flex items-center gap-3 eyebrow">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-signal-green led-live" />
               {t.hero.status} · Lima, Peru
             </div>
@@ -180,7 +235,7 @@ export default function App() {
               </a>
             </div>
 
-            <div className="hero-meta mt-16 grid grid-cols-3 gap-6 max-w-lg">
+            <div className="hero-meta mt-16 grid grid-cols-3 gap-4 sm:gap-6 max-w-lg">
               <Stat value={6} suffix="+" label={lang === "en" ? "SIEM implementations" : "Implementaciones SIEM"} />
               <Stat value={100} suffix="+" label={lang === "en" ? "Custom rules · Wazuh/Forti" : "Reglas propias · Wazuh/Forti"} />
               <Stat value={80} suffix="%" label={lang === "en" ? "Faster incident response" : "Respuesta a incidentes"} />
@@ -191,16 +246,16 @@ export default function App() {
             <div className="aspect-square lg:aspect-auto lg:h-[640px] w-full relative">
               <HeroScene />
               {/* Corner labels */}
-              <div className="absolute top-0 left-0 overline text-bone-400">
+              <div className="absolute top-0 left-0 eyebrow text-bone-400">
                 [ NODE-01 · uptime 99.98 ]
               </div>
-              <div className="absolute top-0 right-0 overline text-bone-400 text-right">
+              <div className="absolute top-0 right-0 eyebrow text-bone-400 text-right hidden sm:block">
                 RUN {formatDateShort()}
               </div>
-              <div className="absolute bottom-0 left-0 overline text-bone-400">
+              <div className="absolute bottom-0 left-0 eyebrow text-bone-400">
                 V/ 04.14 CLUSTER OK
               </div>
-              <div className="absolute bottom-0 right-0 overline text-gold text-right flex items-center gap-2">
+              <div className="absolute bottom-0 right-0 eyebrow text-gold text-right flex items-center gap-2">
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-gold led-live" />
                 LIVE FEED
               </div>
@@ -221,7 +276,7 @@ export default function App() {
           <h2 className="mt-4 text-4xl md:text-5xl font-display leading-tight reveal">
             <span className="slant text-gold">{t.now.label}.</span>
           </h2>
-          <div className="mt-6 overline reveal">{t.now.title}</div>
+          <div className="mt-6 eyebrow reveal">{t.now.title}</div>
         </div>
         <div className="col-span-12 md:col-span-9 space-y-8 reveal-group">
           <NowCard label="SOC · SIEM" body={t.now.soc} />
@@ -240,7 +295,7 @@ export default function App() {
                 {lang === "en" ? "Selected" : "Trabajo"} <span className="slant text-gold">{lang === "en" ? "work." : "seleccionado."}</span>
               </h2>
             </div>
-            <div className="overline reveal max-w-xs">
+            <div className="eyebrow reveal max-w-xs">
               {lang === "en"
                 ? "2024 — 2026 · SIEM implementations, cloud security, fintech product."
                 : "2024 — 2026 · Implementaciones SIEM, seguridad cloud, producto fintech."}
@@ -297,7 +352,7 @@ export default function App() {
             <p className="mt-8 text-lg md:text-xl text-bone-200/90 leading-relaxed reveal">
               {t.research.body}
             </p>
-            <div className="mt-8 overline reveal">{t.research.advisor}</div>
+            <div className="mt-8 eyebrow reveal">{t.research.advisor}</div>
           </div>
           <div className="col-span-12 md:col-span-6">
             <div className="grid grid-cols-2 gap-4 reveal-group">
@@ -331,7 +386,7 @@ export default function App() {
 
           {/* Certifications */}
           <div className="mt-24">
-            <div className="overline text-bone-300 mb-6 reveal">{t.certs.label}</div>
+            <div className="eyebrow text-bone-300 mb-6 reveal">{t.certs.label}</div>
             <div className="flex flex-wrap gap-2 reveal-group">
               {certifications.map((c) => (
                 <span key={c} className="text-xs font-mono px-3 py-2 border hairline hover:border-gold hover:text-gold transition-colors">
@@ -398,7 +453,7 @@ export default function App() {
             <ContactLine label={lang === "en" ? "Phone" : "Teléfono"} value={meta.phone} href={`tel:${meta.phone.replace(/\s/g, "")}`} />
             <ContactLine label="LinkedIn" value="in/AlejandroCaberoNacimento" href={meta.linkedin} />
             <ContactLine label="Startup" value="moneditaapp.com" href={meta.monedita} />
-            <div className="mt-10 overline">
+            <div className="mt-10 eyebrow">
               {lang === "en" ? "Local time · " : "Hora local · "} <LiveClock />
             </div>
           </div>
@@ -407,7 +462,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="border-t hairline">
-        <div className="mx-auto max-w-[1440px] px-6 md:px-10 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 overline">
+        <div className="mx-auto max-w-[1440px] px-6 md:px-10 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 eyebrow">
           <div>© 2026 · Alejandro Cabero Nacimento</div>
           <div className="text-bone-300">{t.footer}</div>
         </div>
@@ -420,7 +475,7 @@ export default function App() {
 
 function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} className="overline text-bone-200 hover:text-gold transition-colors">
+    <a href={href} className="eyebrow text-bone-200 hover:text-gold transition-colors">
       {children}
     </a>
   );
@@ -428,7 +483,7 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
 
 function LangSwitch({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
   return (
-    <div className="flex items-center border hairline overline">
+    <div className="flex items-center border hairline eyebrow">
       {(["en", "es"] as const).map((l) => (
         <button
           key={l}
@@ -451,7 +506,7 @@ function Stat({ value, suffix, label }: { value: number; suffix?: string; label:
         <span className="count num" data-to={value}>0</span>
         <span className="text-gold">{suffix}</span>
       </div>
-      <div className="mt-1 overline">{label}</div>
+      <div className="mt-1 eyebrow text-[9.5px] sm:text-[10.5px] tracking-[0.06em] sm:tracking-[0.24em]">{label}</div>
     </div>
   );
 }
@@ -460,7 +515,7 @@ function NowCard({ label, body, accent = false }: { label: string; body: string;
   return (
     <div className={`group border-t hairline pt-6 flex flex-col md:flex-row gap-6 ${accent ? "" : ""}`}>
       <div className="md:w-56 shrink-0">
-        <div className={`overline ${accent ? "text-gold" : ""}`}>{label}</div>
+        <div className={`eyebrow ${accent ? "text-gold" : ""}`}>{label}</div>
       </div>
       <p className="text-xl md:text-2xl leading-snug font-display font-light text-bone-100">
         {body}
@@ -482,8 +537,16 @@ function ProjectCard({ p, lang }: { p: Project; lang: Lang }) {
       }`}
     >
       <div className="flex items-start justify-between gap-4">
-        <div className="overline">{kind}</div>
-        <div className="overline text-gold">{p.year}</div>
+        <div className="eyebrow">{kind}</div>
+        <div className="flex items-center gap-4">
+          {featured && (
+            <span className="flex items-center gap-2 eyebrow text-gold">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-gold led-live" />
+              FEATURED
+            </span>
+          )}
+          <span className="eyebrow text-gold">{p.year}</span>
+        </div>
       </div>
 
       <h3
@@ -523,18 +586,12 @@ function ProjectCard({ p, lang }: { p: Project; lang: Lang }) {
           href={p.href}
           target="_blank"
           rel="noreferrer"
-          className="mt-6 inline-flex items-center gap-2 overline text-gold linkline"
+          className="mt-6 inline-flex items-center gap-2 eyebrow text-gold linkline"
         >
           {lang === "en" ? "Visit live" : "Ver en vivo"} ↗
         </a>
       )}
 
-      {featured && (
-        <div className="absolute top-6 right-6 flex items-center gap-2 overline text-gold">
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-gold led-live" />
-          FEATURED
-        </div>
-      )}
     </article>
   );
 }
@@ -548,15 +605,15 @@ function ExperienceRow({ e, lang }: { e: ExpItem; lang: Lang }) {
   return (
     <li className="relative py-8 md:py-10 border-t hairline reveal">
       <div className="grid grid-cols-12 gap-4">
-        <div className="col-span-12 md:col-span-3 overline">
+        <div className="col-span-12 md:col-span-3 eyebrow">
           {e.from} — {to}
         </div>
         <div className="col-span-12 md:col-span-9">
-          <div className="overline text-gold">{e.company}</div>
+          <div className="eyebrow text-gold">{e.company}</div>
           <h3 className="mt-2 text-2xl md:text-3xl font-display">
             {role}
           </h3>
-          <div className="mt-1 overline text-bone-300">{e.where}</div>
+          <div className="mt-1 eyebrow text-bone-300">{e.where}</div>
           <ul className="mt-6 space-y-2 text-bone-200/90">
             {body.map((b, i) => (
               <li key={i} className="pl-5 relative">
@@ -567,7 +624,7 @@ function ExperienceRow({ e, lang }: { e: ExpItem; lang: Lang }) {
           </ul>
           {wins && wins.length > 0 && (
             <div className="mt-6 border-l-2 border-gold pl-4">
-              <div className="overline text-gold mb-2">{lang === "en" ? "Wins" : "Logros"}</div>
+              <div className="eyebrow text-gold mb-2">{lang === "en" ? "Wins" : "Logros"}</div>
               <ul className="space-y-1 text-bone-100">
                 {wins.map((w, i) => (
                   <li key={i} className="slant text-lg">{w}</li>
@@ -587,7 +644,7 @@ function Metric({ big, label, sub }: { big: React.ReactNode; label: string; sub:
       <div className="font-display text-4xl md:text-5xl num text-bone-100 leading-none">
         {big}
       </div>
-      <div className="mt-4 overline">{label}</div>
+      <div className="mt-4 eyebrow">{label}</div>
       <div className="mt-1 text-sm text-bone-300">{sub}</div>
     </div>
   );
@@ -596,7 +653,7 @@ function Metric({ big, label, sub }: { big: React.ReactNode; label: string; sub:
 function StackGroup({ title, items }: { title: string; items: readonly string[] }) {
   return (
     <div>
-      <div className="overline text-gold mb-4">{title}</div>
+      <div className="eyebrow text-gold mb-4">{title}</div>
       <div className="flex flex-wrap gap-x-6 gap-y-2 font-display text-2xl md:text-3xl text-bone-100">
         {items.map((it, i) => (
           <span key={it} className="hover:text-gold transition-colors cursor-default">
@@ -612,9 +669,12 @@ function StackGroup({ title, items }: { title: string; items: readonly string[] 
 function ContactLine({ label, value, href }: { label: string; value: string; href?: string }) {
   return (
     <div className="py-4 border-b hairline flex items-baseline gap-6">
-      <div className="overline w-24 shrink-0">{label}</div>
+      <div className="eyebrow w-24 shrink-0">{label}</div>
       {href ? (
-        <a href={href} target="_blank" rel="noreferrer" className="text-bone-100 hover:text-gold linkline font-display text-lg">
+        <a
+          href={href}
+          {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+          className="text-bone-100 hover:text-gold linkline font-display text-lg">
           {value}
         </a>
       ) : (
@@ -622,6 +682,10 @@ function ContactLine({ label, value, href }: { label: string; value: string; hre
       )}
     </div>
   );
+}
+
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 function formatDateShort() {

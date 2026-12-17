@@ -68,29 +68,37 @@ body {
 }
 .marquee { animation: marquee 55s linear infinite; }
 
-/* Serif italic slant helper */
-.slant { font-family: "Fraunces", serif; font-style: italic; font-variation-settings: "opsz" 144, "SOFT" 100; }
+/* Component classes live in Tailwind's components layer so utilities
+   (text-gold, tracking-*, etc.) can override them. */
+@layer components {
+  /* Serif italic slant helper */
+  .slant { font-family: "Fraunces", serif; font-style: italic; font-variation-settings: "opsz" 144, "SOFT" 100; }
 
-/* Overline label */
-.overline {
-  font-family: "JetBrains Mono", monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.24em;
-  font-size: 10.5px;
-  color: var(--bone-dim);
+  /* Small mono label. Not named `overline`: that is a Tailwind utility
+     (text-decoration: overline) and drew a line above every label. */
+  .eyebrow {
+    font-family: "JetBrains Mono", monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.24em;
+    font-size: 10.5px;
+    color: var(--bone-dim);
+  }
+
+  /* Number ticker */
+  .num { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+
+  /* Section number chip */
+  .chip {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.24em;
+    color: var(--bone-dim);
+    text-transform: uppercase;
+  }
 }
 
-/* Number ticker */
-.num { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
-
-/* Section number chip */
-.chip {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 10.5px;
-  letter-spacing: 0.24em;
-  color: var(--bone-dim);
-  text-transform: uppercase;
-}
+/* Anchor targets clear the fixed header */
+section[id] { scroll-margin-top: 72px; }
 
 /* Reveal utility — content is visible by default; GSAP animates in on scroll
    with `immediateRender: false` so nothing stays hidden if a trigger misses. */
@@ -111,4 +119,11 @@ body {
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .marquee, .led-live { animation: none; }
+  .linkline { transition: none; }
+  html { scroll-behavior: auto; }
 }
