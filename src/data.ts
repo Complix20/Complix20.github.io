@@ -180,9 +180,10 @@ export const experience = [
     role_es: "Cofundador y CTO",
     where: "Lima, Peru · Remote",
     where_es: "Lima, Perú · Remoto",
-    from: "2026",
+    from: "Jul 2026",
+    from_es: "Jul 2026",
     to_en: "Present",
-    to_es: "Hoy",
+    to_es: "Presente",
     body_en: [
       "Builds and runs the platform end to end: React + TypeScript frontend, Supabase Postgres with Row Level Security, Deno Edge Functions and an AI advisor (Moni) on GPT-OSS 120B.",
       "Owns application security: AES-256 encrypted OAuth tokens, strict CSP, OWASP ZAP / Burp Suite audits, 189 automated test files, compliance docs for Google CASA and Law 29733.",
