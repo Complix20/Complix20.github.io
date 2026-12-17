@@ -9,6 +9,10 @@ export const meta = {
   phone: "+51 998 901 680",
   linkedin: "https://linkedin.com/in/AlejandroCaberoNacimento",
   monedita: "https://moneditaapp.com/",
+  cv: {
+    en: "/cv/CV_ALEJANDRO_CABERO_EN.pdf",
+    es: "/cv/CV_ALEJANDRO_CABERO_ES.pdf",
+  },
 };
 
 export const t = {
@@ -19,7 +23,7 @@ export const t = {
       role: "SIEM Analyst & Security Engineer",
       also: "Co-founder & CTO",
       also_of: "Monedita",
-      lede: "Deploys and hardens SIEM platforms across Azure, GCP and on-prem for a 24×7 CyberSOC. Ships a peruvian fintech on the side.",
+      lede: "Deploys, administers and hardens SIEM platforms and their cloud infrastructure (Azure, GCP) and on-prem for a 24×7 CyberSOC. Ships a peruvian fintech on the side.",
       cta_work: "Selected work",
       cta_cv: "Download CV",
     },
@@ -28,7 +32,7 @@ export const t = {
       title: "Currently",
       soc: "Running distributed Wazuh/OpenSearch clusters, FortiSIEM HA and custom detection content for six corporate clients at NetProvider's CyberSOC.",
       moni: "Building Monedita — a peruvian personal-finance app with an AI advisor (Moni) on GPT-OSS 120B, Supabase and Edge Functions.",
-      thesis: "Writing an ML pipeline (Random Forest / XGBoost / LightGBM) on 1,286 real SOC tickets. AUC 0.852 for false-positive prediction.",
+      thesis: "ML pipeline (Random Forest / XGBoost / LightGBM) on 1,286 real SOC tickets. AUC 0.852 for false-positive prediction.",
     },
     work: { label: "Selected work", title: "Selected work · 2024 – 2026" },
     exp: { label: "Experience", title: "Track record" },
@@ -53,7 +57,7 @@ export const t = {
     contact: {
       label: "Contact",
       title: "Get in touch",
-      body: "Open to security engineering roles, end-to-end SIEM implementations (Wazuh, FortiSIEM, Sentinel), red-team collaborations and fintech partnerships. Photography, guitar and CTFs on the weekends.",
+      body: "Open to cloud security and security engineering roles (remote, USD), end-to-end SIEM implementations (Wazuh, FortiSIEM, Sentinel, QRadar), red-team collaborations and fintech partnerships. Photography, guitar and CTFs on the weekends.",
       write: "Write me",
       cv: "CV · 2026",
     },
@@ -66,7 +70,7 @@ export const t = {
       role: "Analista SIEM & Security Engineer",
       also: "Co-fundador & CTO",
       also_of: "Monedita",
-      lede: "Despliego y endurezco plataformas SIEM en Azure, GCP y on-prem para un CyberSOC 24×7. En paralelo construyo una fintech peruana.",
+      lede: "Despliego, administro y endurezco plataformas SIEM y su infraestructura cloud (Azure, GCP) y on-prem para un CyberSOC 24×7. En paralelo construyo una fintech peruana.",
       cta_work: "Ver trabajo",
       cta_cv: "Descargar CV",
     },
@@ -75,7 +79,7 @@ export const t = {
       title: "En este momento",
       soc: "Operando clusters distribuidos Wazuh/OpenSearch, FortiSIEM HA y reglas de detección propias para seis clientes del CyberSOC de NetProvider.",
       moni: "Construyendo Monedita — app peruana de finanzas personales con asesora IA (Moni) sobre GPT-OSS 120B, Supabase y Edge Functions.",
-      thesis: "Terminando un pipeline ML (Random Forest / XGBoost / LightGBM) sobre 1,286 tickets reales del SOC. AUC 0.852 en predicción de falsos positivos.",
+      thesis: "Pipeline ML (Random Forest / XGBoost / LightGBM) sobre 1,286 tickets reales del SOC. AUC 0.852 en predicción de falsos positivos.",
     },
     work: { label: "Proyectos", title: "Proyectos seleccionados · 2024 – 2026" },
     exp: { label: "Experiencia", title: "Trayectoria" },
@@ -100,7 +104,7 @@ export const t = {
     contact: {
       label: "Contacto",
       title: "Escríbeme",
-      body: "Disponible para roles de security engineering, implementaciones SIEM de punta a punta (Wazuh, FortiSIEM, Sentinel), colaboraciones red-team y alianzas fintech. Fotografía, guitarra y CTFs los fines de semana.",
+      body: "Disponible para roles de cloud security y security engineering (remoto, en USD), implementaciones SIEM de punta a punta (Wazuh, FortiSIEM, Sentinel, QRadar), colaboraciones red-team y alianzas fintech. Fotografía, guitarra y CTFs los fines de semana.",
       write: "Envíame un correo",
       cv: "CV · 2026",
     },
@@ -119,12 +123,18 @@ export const experience = [
     to_en: "Present",
     to_es: "Presente",
     body_en: [
+      "Administers the Azure cloud infrastructure that hosts the CyberSOC's SIEM platforms: storage tiering, data lifecycle policies and day-to-day cluster operations.",
+      "Implements on-premises SIEM infrastructure at client sites (Wazuh, FortiSIEM incl. an HA setup): installation, configuration and documentation.",
+      "Applies hardening to the infrastructure of the deployed SIEM platforms.",
       "Runs a distributed Wazuh/OpenSearch cluster on Azure (2 servers, 3 indexers, cold node) for six corporate clients on 24×7 SOC operations.",
       "Deployed FortiSIEM 7.3.2 → 7.5.0 for two clients: HA with FSM-2200G appliances + ~100 SD-WAN spokes, plus an all-in-one on Proxmox.",
       "Wrote 100+ custom rules and decoders across Cortex XDR, SentinelOne, FortiGate, Windows AD, O365, Cisco ISE, GCP Audit Logs and SQL Server.",
       "Recovered ~6 days of missing alerts via a custom Python re-ingestion script on the OpenSearch Bulk API. Resolved a 96 GB Filebeat backlog.",
     ],
     body_es: [
+      "Administra la infraestructura cloud en Azure que aloja las plataformas SIEM del CyberSOC: tiering de almacenamiento, políticas de ciclo de vida de datos y operación diaria de los clústeres.",
+      "Implementa infraestructura SIEM on-premise en las sedes de los clientes (Wazuh, FortiSIEM, incluido un despliegue en HA): instalación, configuración y documentación.",
+      "Aplica hardening a la infraestructura de las plataformas SIEM desplegadas.",
       "Opera un clúster distribuido Wazuh/OpenSearch en Azure (2 servidores, 3 indexers, cold node) para seis clientes corporativos en un SOC 24×7.",
       "Desplegó FortiSIEM 7.3.2 → 7.5.0 para dos clientes: HA con appliances FSM-2200G + ~100 spokes SD-WAN, más un all-in-one sobre Proxmox.",
       "Escribió +100 reglas y decoders para Cortex XDR, SentinelOne, FortiGate, Windows AD, O365, Cisco ISE, GCP Audit Logs y SQL Server.",
@@ -179,6 +189,19 @@ export const experience = [
     wins_en: ["Redesigned provider assistance architecture — international assistance usage +70%."],
     wins_es: ["Rediseñó la arquitectura de asistencia de proveedores — uso de asistencia internacional +70%."],
   },
+  {
+    id: "ulima",
+    company: "Universidad de Lima",
+    role_en: "Systems Engineering",
+    role_es: "Ingeniería de Sistemas",
+    where: "Education",
+    where_es: "Educación",
+    from: "2021",
+    to_en: "Dec 2026",
+    to_es: "dic 2026",
+    body_en: ["Top fifth of the class (studies completed December 2026)."],
+    body_es: ["Quinto superior (estudios concluidos en diciembre 2026)."],
+  },
 ];
 
 export const projects = [
@@ -191,6 +214,8 @@ export const projects = [
     tagline_es: "Finanzas personales para Perú con IA",
     body_en: "React + TypeScript + Supabase fintech app with Moni, an AI financial advisor running on GPT-OSS 120B (DeepInfra + Groq failover). MFA, recurring cashflows, per-card budgets and cash-flow forecasts.",
     body_es: "App fintech React + TypeScript + Supabase con Moni, la asesora financiera IA sobre GPT-OSS 120B (DeepInfra + Groq de respaldo). MFA, flujos recurrentes, presupuestos por tarjeta y proyección de caja.",
+    security_en: "Security: Row Level Security (121 policies), AES-256 encrypted OAuth tokens, strict CSP, vulnerability audit with OWASP ZAP and Burp Suite, 189 automated test files; compliance docs for Google CASA and Peru's Law 29733.",
+    security_es: "Seguridad: Row Level Security (121 políticas), tokens OAuth cifrados con AES-256, CSP estricta, auditoría de vulnerabilidades con OWASP ZAP y Burp Suite, 189 archivos de pruebas automatizadas; documentación de cumplimiento para Google CASA y la Ley 29733 de Perú.",
     tags: ["React", "TypeScript", "Supabase", "GPT-OSS 120B", "Tailwind", "Edge Functions"],
     href: "https://moneditaapp.com/",
     year: "2024 —",
@@ -255,6 +280,8 @@ export const stack = {
 };
 
 export const certifications = [
+  "TrendAI Vision One Cloud Security Certified Foundation · 2026",
+  "TrendAI Vision One Security Operations (SecOps) Certified Foundation · 2026",
   "AWS Academy Cloud Security Foundations · 2026",
   "Practical Bug Bounty · TCM Security · 2025",
   "Practical Web Hacking · TCM Security · 2025",

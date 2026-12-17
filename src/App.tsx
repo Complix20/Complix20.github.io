@@ -225,7 +225,7 @@ export default function App() {
                 <span className="transition-transform group-hover:translate-x-1">→</span>
               </a>
               <a
-                href="/CV_ALEJANDRO_CABERO_EN_2026.pdf"
+                href={meta.cv[lang]}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-3 border hairline px-5 py-3 font-mono text-xs uppercase tracking-widest text-bone-100 hover:border-gold hover:text-gold transition-colors"
@@ -422,7 +422,7 @@ export default function App() {
                 {t.contact.write} <span>↗</span>
               </a>
               <a
-                href="/CV_ALEJANDRO_CABERO_EN_2026.pdf"
+                href={meta.cv[lang]}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-3 border hairline px-5 py-3 font-mono text-xs uppercase tracking-widest hover:border-gold hover:text-gold transition-colors"
@@ -529,6 +529,7 @@ function ProjectCard({ p, lang }: { p: Project; lang: Lang }) {
   const kind = lang === "en" ? p.kind_en : p.kind_es;
   const tagline = lang === "en" ? p.tagline_en : p.tagline_es;
   const body = lang === "en" ? p.body_en : p.body_es;
+  const security = lang === "en" ? p.security_en : p.security_es;
   const featured = p.featured;
   return (
     <article
@@ -573,6 +574,10 @@ function ProjectCard({ p, lang }: { p: Project; lang: Lang }) {
         </p>
       )}
 
+      {featured && security && (
+        <p className="mt-4 max-w-xl text-sm text-bone-300 leading-relaxed">{security}</p>
+      )}
+
       <div className="mt-6 flex flex-wrap gap-2">
         {p.tags.map((tag) => (
           <span key={tag} className="text-[11px] font-mono px-2 py-1 border hairline text-bone-300">
@@ -601,6 +606,7 @@ function ExperienceRow({ e, lang }: { e: ExpItem; lang: Lang }) {
   const role = lang === "en" ? e.role_en : e.role_es;
   const to = lang === "en" ? e.to_en : e.to_es;
   const body = lang === "en" ? e.body_en : e.body_es;
+  const where = lang === "es" && e.where_es ? e.where_es : e.where;
   const wins = lang === "en" ? e.wins_en : e.wins_es;
   return (
     <li className="relative py-8 md:py-10 border-t hairline reveal">
@@ -613,7 +619,7 @@ function ExperienceRow({ e, lang }: { e: ExpItem; lang: Lang }) {
           <h3 className="mt-2 text-2xl md:text-3xl font-display">
             {role}
           </h3>
-          <div className="mt-1 eyebrow text-bone-300">{e.where}</div>
+          <div className="mt-1 eyebrow text-bone-300">{where}</div>
           <ul className="mt-6 space-y-2 text-bone-200/90">
             {body.map((b, i) => (
               <li key={i} className="pl-5 relative">
