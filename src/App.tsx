@@ -130,7 +130,7 @@ export default function App() {
             <span className="grid place-items-center h-7 px-2 border border-gold-line bg-gold/10 text-gold font-mono text-[10.5px] tracking-widest leading-none">AC</span>
             <span className="eyebrow hidden sm:inline">Alejandro Cabero · 2026</span>
           </a>
-          <nav className="hidden md:flex items-center gap-6 ml-6">
+          <nav className="hidden lg:flex items-center gap-6 ml-6">
             <NavLink href="#work">{t.nav.work}</NavLink>
             <NavLink href="#experience">{t.nav.experience}</NavLink>
             <NavLink href="#research">{t.nav.research}</NavLink>
@@ -145,7 +145,7 @@ export default function App() {
             <LangSwitch lang={lang} setLang={setLang} />
             <button
               type="button"
-              className="md:hidden grid place-items-center w-9 h-9 border hairline text-bone-100 hover:text-gold hover:border-gold transition-colors"
+              className="lg:hidden grid place-items-center w-9 h-9 border hairline text-bone-100 hover:text-gold hover:border-gold transition-colors"
               aria-label={menuOpen ? (lang === "en" ? "Close menu" : "Cerrar menú") : (lang === "en" ? "Open menu" : "Abrir menú")}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
@@ -156,7 +156,7 @@ export default function App() {
           </div>
         </div>
         {menuOpen && (
-          <nav id="mobile-nav" className="md:hidden border-t hairline bg-ink-900/95">
+          <nav id="mobile-nav" className="lg:hidden border-t hairline bg-ink-900/95">
             <ul className="px-6 py-4 flex flex-col">
               {([
                 ["#work", t.nav.work],
@@ -212,7 +212,7 @@ export default function App() {
               </span>
             </h1>
 
-            <p className="hero-lede mt-10 max-w-xl text-lg md:text-xl text-bone-200/90 leading-relaxed">
+            <p className="hero-lede mt-10 max-w-xl text-lg md:text-xl text-bone-200/90 leading-relaxed sm:text-justify sm:hyphens-auto">
               {t.hero.lede}
             </p>
 
@@ -297,8 +297,8 @@ export default function App() {
             </div>
             <div className="eyebrow reveal max-w-xs">
               {lang === "en"
-                ? "2025 — 2026 · SIEM implementations, cloud security, fintech product."
-                : "2025 — 2026 · Implementaciones SIEM, seguridad cloud, producto fintech."}
+                ? "2025 - 2026 · SIEM implementations, cloud security, fintech product."
+                : "2025 - 2026 · Implementaciones SIEM, seguridad cloud, producto fintech."}
             </div>
           </div>
 
@@ -322,7 +322,7 @@ export default function App() {
                 <>Trayectoria <span className="slant text-gold">real.</span></>
               )}
             </h2>
-            <p className="mt-6 text-bone-200/80 max-w-sm reveal">
+            <p className="mt-6 text-bone-200/80 max-w-sm reveal lg:text-justify lg:hyphens-auto">
               {lang === "en"
                 ? "SIEM/CyberSOC in production. Cloud architecture at scale. Fintech from zero."
                 : "SIEM/CyberSOC en producción. Arquitectura cloud a escala. Fintech desde cero."}
@@ -349,7 +349,7 @@ export default function App() {
               {t.research.title.split("·")[0]}
               <span className="slant text-gold">· {t.research.title.split("·")[1]}</span>
             </h2>
-            <p className="mt-8 text-lg md:text-xl text-bone-200/90 leading-relaxed reveal">
+            <p className="mt-8 text-lg md:text-xl text-bone-200/90 leading-relaxed reveal lg:text-justify lg:hyphens-auto">
               {t.research.body}
             </p>
             <div className="mt-8 eyebrow reveal">{t.research.advisor}</div>
@@ -410,7 +410,7 @@ export default function App() {
             <h2 className="mt-4 text-6xl md:text-8xl font-display leading-[0.9] reveal">
               {lang === "en" ? "Get in" : "Escríbeme"} <span className="slant text-gold">{lang === "en" ? "touch." : "hoy."}</span>
             </h2>
-            <p className="mt-8 max-w-lg text-lg md:text-xl text-bone-200/90 leading-relaxed reveal">
+            <p className="mt-8 max-w-lg text-lg md:text-xl text-bone-200/90 leading-relaxed reveal lg:text-justify lg:hyphens-auto">
               {t.contact.body}
             </p>
 
@@ -517,7 +517,7 @@ function NowCard({ label, body, accent = false }: { label: string; body: string;
       <div className="md:w-56 shrink-0">
         <div className={`eyebrow ${accent ? "text-gold" : ""}`}>{label}</div>
       </div>
-      <p className="text-xl md:text-2xl leading-snug font-display font-light text-bone-100">
+      <p className="text-xl md:text-2xl leading-snug font-display font-light text-bone-100 sm:text-justify sm:hyphens-auto">
         {body}
       </p>
     </div>
@@ -570,13 +570,13 @@ function ProjectCard({ p, lang }: { p: Project; lang: Lang }) {
       </div>
 
       {featured && (
-        <p className="mt-8 max-w-xl text-base md:text-lg text-bone-200/90 leading-relaxed">
+        <p className="mt-8 max-w-xl text-base md:text-lg text-bone-200/90 leading-relaxed sm:text-justify sm:hyphens-auto">
           {body}
         </p>
       )}
 
       {featured && security && (
-        <p className="mt-4 max-w-xl text-sm text-bone-300 leading-relaxed">{security}</p>
+        <p className="mt-4 max-w-xl text-sm text-bone-300 leading-relaxed sm:text-justify sm:hyphens-auto">{security}</p>
       )}
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -614,7 +614,7 @@ function ExperienceRow({ e, lang }: { e: ExpItem; lang: Lang }) {
     <li className="relative py-8 md:py-10 border-t hairline reveal">
       <div className="grid grid-cols-12 gap-4">
         <div className="col-span-12 md:col-span-3 eyebrow">
-          {from} — {to}
+          {from} - {to}
         </div>
         <div className="col-span-12 md:col-span-9">
           <div className="eyebrow text-gold">{e.company}</div>
@@ -624,7 +624,7 @@ function ExperienceRow({ e, lang }: { e: ExpItem; lang: Lang }) {
           <div className="mt-1 eyebrow text-bone-300">{where}</div>
           <ul className="mt-6 space-y-2 text-bone-200/90">
             {body.map((b, i) => (
-              <li key={i} className="pl-5 relative">
+              <li key={i} className="pl-5 relative lg:text-justify lg:hyphens-auto">
                 <span className="absolute left-0 top-2 w-2 h-[1px] bg-gold" />
                 {b}
               </li>
