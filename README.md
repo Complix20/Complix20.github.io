@@ -1,6 +1,6 @@
 # Alejandro Cabero · Portfolio 2026
 
-Personal portfolio for **Alejandro Cabero Nacimento** — SIEM Analyst & Security Engineer at NetProvider (CyberSOC) and Co-founder / CTO at [Monedita](https://moneditaapp.com/).
+Personal portfolio for **Alejandro Cabero Nacimento** — SIEM Analyst & Security Engineer at NetProvider (CyberSOC) and Co-founder / CTO at [Monedita](https://web.moneditaapp.com/).
 
 ## Stack
 

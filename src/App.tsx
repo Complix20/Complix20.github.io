@@ -191,7 +191,7 @@ export default function App() {
           <div className="col-span-12 lg:col-span-7 flex flex-col">
             <div className="hero-overline flex items-center gap-3 eyebrow">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-signal-green led-live" />
-              {t.hero.status} · Lima, Peru
+              {t.hero.status} · {t.hero.place}
             </div>
 
             <h1 className="mt-8 md:mt-10 leading-[0.9] tracking-tight text-bone-100">
@@ -238,7 +238,7 @@ export default function App() {
             <div className="hero-meta mt-16 grid grid-cols-3 gap-4 sm:gap-6 max-w-lg">
               <Stat value={6} suffix="+" label={lang === "en" ? "SIEM implementations" : "Implementaciones SIEM"} />
               <Stat value={100} suffix="+" label={lang === "en" ? "Custom rules · Wazuh/Forti" : "Reglas propias · Wazuh/Forti"} />
-              <Stat value={80} suffix="%" label={lang === "en" ? "Faster incident response" : "Respuesta a incidentes"} />
+              <Stat value={80} suffix="%" label={lang === "en" ? "Faster incident response" : "Respuesta a incidentes más rápida"} />
             </div>
           </div>
 
@@ -257,7 +257,7 @@ export default function App() {
               </div>
               <div className="absolute bottom-0 right-0 eyebrow text-gold text-right flex items-center gap-2">
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-gold led-live" />
-                LIVE FEED
+                {lang === "en" ? "LIVE FEED" : "EN VIVO"}
               </div>
             </div>
           </div>
@@ -281,7 +281,7 @@ export default function App() {
         <div className="col-span-12 md:col-span-9 space-y-8 reveal-group">
           <NowCard label="SOC · SIEM" body={t.now.soc} />
           <NowCard label="Monedita · Fintech" body={t.now.moni} accent />
-          <NowCard label="Thesis · ML" body={t.now.thesis} />
+          <NowCard label={lang === "en" ? "Thesis · ML" : "Tesis · ML"} body={t.now.thesis} />
         </div>
       </section>
 
@@ -359,7 +359,7 @@ export default function App() {
               <Metric big={<><span className="count" data-to="852">0</span>/1000</>} label={lang === "en" ? "AUC · FP prediction" : "AUC · Predicción de FP"} sub="Random Forest" />
               <Metric big={<><span className="count" data-to="970">0</span>/1000</>} label={lang === "en" ? "AUC · Criticality" : "AUC · Criticidad"} sub="XGBoost" />
               <Metric big={<><span className="count" data-to="1286">0</span></>} label={lang === "en" ? "Real Jira tickets" : "Tickets Jira reales"} sub={lang === "en" ? "Training set" : "Set de entrenamiento"} />
-              <Metric big={<><span className="count" data-to="3">0</span></>} label="ML models" sub="RF · XGB · LGBM" />
+              <Metric big={<><span className="count" data-to="3">0</span></>} label={lang === "en" ? "ML models" : "Modelos de ML"} sub="RF · XGB · LGBM" />
             </div>
           </div>
         </div>
@@ -443,16 +443,16 @@ export default function App() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-3 border hairline px-5 py-3 font-mono text-xs uppercase tracking-widest hover:border-gold hover:text-gold transition-colors"
               >
-                moneditaapp.com <span>↗</span>
+                web.moneditaapp.com <span>↗</span>
               </a>
             </div>
           </div>
           <div className="col-span-12 md:col-span-5 md:pl-8 md:border-l hairline">
-            <ContactLine label={lang === "en" ? "Based in" : "Basado en"} value={meta.location} />
-            <ContactLine label="Email" value={meta.email} href={`mailto:${meta.email}`} />
+            <ContactLine label={lang === "en" ? "Based in" : "Basado en"} value={lang === "en" ? meta.location : "Lima, Perú"} />
+            <ContactLine label={lang === "en" ? "Email" : "Correo"} value={meta.email} href={`mailto:${meta.email}`} />
             <ContactLine label={lang === "en" ? "Phone" : "Teléfono"} value={meta.phone} href={`tel:${meta.phone.replace(/\s/g, "")}`} />
             <ContactLine label="LinkedIn" value="in/AlejandroCaberoNacimento" href={meta.linkedin} />
-            <ContactLine label="Startup" value="moneditaapp.com" href={meta.monedita} />
+            <ContactLine label="Startup" value="web.moneditaapp.com" href={meta.monedita} />
             <div className="mt-10 eyebrow">
               {lang === "en" ? "Local time · " : "Hora local · "} <LiveClock />
             </div>
@@ -530,6 +530,7 @@ function ProjectCard({ p, lang }: { p: Project; lang: Lang }) {
   const tagline = lang === "en" ? p.tagline_en : p.tagline_es;
   const body = lang === "en" ? p.body_en : p.body_es;
   const security = lang === "en" ? p.security_en : p.security_es;
+  const title = lang === "es" && p.title_es ? p.title_es : p.title;
   const featured = p.featured;
   return (
     <article
@@ -543,7 +544,7 @@ function ProjectCard({ p, lang }: { p: Project; lang: Lang }) {
           {featured && (
             <span className="flex items-center gap-2 eyebrow text-gold">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-gold led-live" />
-              FEATURED
+              {lang === "en" ? "FEATURED" : "DESTACADO"}
             </span>
           )}
           <span className="eyebrow text-gold">{p.year}</span>
@@ -557,11 +558,11 @@ function ProjectCard({ p, lang }: { p: Project; lang: Lang }) {
       >
         {featured ? (
           <>
-            {p.title.slice(0, -1)}
-            <span className="slant text-gold">{p.title.slice(-1)}</span>
+            {title.slice(0, -1)}
+            <span className="slant text-gold">{title.slice(-1)}</span>
           </>
         ) : (
-          p.title
+          title
         )}
       </h3>
       <div className={`mt-3 text-bone-200/80 ${featured ? "text-xl slant" : "text-sm slant"}`}>
@@ -607,12 +608,13 @@ function ExperienceRow({ e, lang }: { e: ExpItem; lang: Lang }) {
   const to = lang === "en" ? e.to_en : e.to_es;
   const body = lang === "en" ? e.body_en : e.body_es;
   const where = lang === "es" && e.where_es ? e.where_es : e.where;
+  const from = lang === "es" && e.from_es ? e.from_es : e.from;
   const wins = lang === "en" ? e.wins_en : e.wins_es;
   return (
     <li className="relative py-8 md:py-10 border-t hairline reveal">
       <div className="grid grid-cols-12 gap-4">
         <div className="col-span-12 md:col-span-3 eyebrow">
-          {e.from} — {to}
+          {from} — {to}
         </div>
         <div className="col-span-12 md:col-span-9">
           <div className="eyebrow text-gold">{e.company}</div>
