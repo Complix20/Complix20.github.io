@@ -320,7 +320,7 @@ export default function App() {
 
             <div className="hero-meta mt-12 lg:mt-16 grid grid-cols-3 gap-3 sm:gap-8 max-w-xl">
               <Stat value={6} suffix="+" label={lang === "en" ? "SIEM implementations" : "Implementaciones SIEM"} />
-              <Stat value={100} suffix="+" label={lang === "en" ? "Custom rules · Wazuh/Forti" : "Reglas propias · Wazuh/Forti"} />
+              <Stat value={100} suffix="+" label={lang === "en" ? "Custom rules in Wazuh, FortiSIEM and Sentinel" : "Reglas propias en Wazuh, FortiSIEM y Sentinel"} />
               <Stat value={80} suffix="%" label={lang === "en" ? "Faster incident response" : "Respuesta a incidentes más rápida"} />
             </div>
           </div>
