@@ -419,7 +419,7 @@ export default function App() {
             <div className="grid grid-cols-2 gap-4 reveal-group">
               <Metric big={<span className="count" data-to="0.852" data-decimals="3">0.000</span>} label={lang === "en" ? "AUC · FP prediction" : "AUC · Predicción de FP"} sub="Random Forest" />
               <Metric big={<span className="count" data-to="0.97" data-decimals="2">0.00</span>} label={lang === "en" ? "AUC · Criticality" : "AUC · Criticidad"} sub="XGBoost" />
-              <Metric big={<><span className="count" data-to="1286">0</span></>} label={lang === "en" ? "Real Jira tickets" : "Tickets Jira reales"} sub={lang === "en" ? "Training set" : "Set de entrenamiento"} />
+              <Metric big={<><span className="count" data-to="1286" data-group={lang === "en" ? "" : undefined}>0</span></>} label={lang === "en" ? "Real Jira tickets" : "Tickets Jira reales"} sub={lang === "en" ? "Training set" : "Set de entrenamiento"} />
               <Metric big={<><span className="count" data-to="3">0</span></>} label={lang === "en" ? "ML models" : "Modelos de ML"} sub="RF · XGB · LGBM" />
             </div>
           </div>
@@ -823,10 +823,11 @@ function useActiveSection() {
   return active;
 }
 
-// Counters render whole numbers unless the element sets data-decimals
+// Counters render whole numbers unless the element sets data-decimals.
+// data-group adds the thousands comma (English only: Spanish writes 1286).
 function formatCount(v: number, el: HTMLElement) {
   const decimals = Number(el.dataset.decimals ?? "0");
-  return decimals > 0 ? v.toFixed(decimals) : Math.round(v).toLocaleString("en-US");
+  return decimals > 0 ? v.toFixed(decimals) : Math.round(v).toLocaleString("en-US", { useGrouping: "group" in el.dataset });
 }
 
 function prefersReducedMotion() {
