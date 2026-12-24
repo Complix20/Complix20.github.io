@@ -8,7 +8,7 @@ Personal portfolio for **Alejandro Cabero Nacimento** — SIEM Analyst & Securit
 - **Tailwind CSS 3** with a custom warm-ink + gold token system
 - **GSAP** + **ScrollTrigger** for reveals and the hero timeline
 - **Lenis** smooth scroll, wired into GSAP's ticker
-- **Three.js** hero scene (wireframe orb + gold shard + parallax)
+- **Three.js** hero scene (shader point shell streaming events into a gold core; reacts to pointer and scroll)
 - **@splinetool/react-spline** available if you want to swap the hero for a Spline scene
 - Fonts: **Fraunces** (display), **JetBrains Mono** (technical), **Geist** (body)
 - Bilingual EN / ES with a live toggle
@@ -41,14 +41,16 @@ src/
   data.ts              # CV, experience, projects, stack, translations (EN/ES)
   index.css            # Tailwind + design tokens
   components/
-    HeroScene.tsx      # Three.js hero orb (swap for <Spline /> if desired)
+    HeroScene.tsx      # Three.js hero scene (swap for <Spline /> if desired)
     LiveClock.tsx      # America/Lima ticking clock
-    Marquee.tsx        # Editorial serif marquee
+    Magnetic.tsx       # Pointer-magnetic wrapper for buttons
+    ProjectVisual.tsx  # Animated SVG diagram for each project
 public/
   cv/
     CV_ALEJANDRO_CABERO_EN.pdf
     CV_ALEJANDRO_CABERO_ES.pdf
   favicon.svg
+  og.png               # Link preview image (1200x630)
 ```
 
 ## Swap the hero for a Spline scene
