@@ -15,8 +15,8 @@ export default {
           50: "#F5F1E7",
           100: "#E8E4D8",
           200: "#C9C4B4",
-          300: "#8A8578",
-          400: "#5E5A50",
+          300: "#A39E90",
+          400: "#7D786B",
         },
         gold: {
           DEFAULT: "#FED130",
@@ -36,7 +36,7 @@ export default {
       letterSpacing: {
         "wide-ish": "0.02em",
         wider: "0.08em",
-        widest: "0.24em",
+        widest: "0.12em",
       },
     },
   },

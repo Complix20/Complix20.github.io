@@ -1,9 +1,80 @@
 import { useEffect, useRef } from "react";
 
+const POINTS = 7000;
+const EVENTS = 90;
+
+const NOISE = /* glsl */ `
+  // Cheap smooth 3D noise built from layered sines
+  float wave(vec3 p) {
+    return sin(p.x * 1.7 + p.y * 0.9) * 0.5
+         + sin(p.y * 2.3 - p.z * 1.3) * 0.3
+         + sin(p.z * 2.9 + p.x * 1.1) * 0.2;
+  }
+`;
+
+const SHELL_VERTEX = /* glsl */ `
+  uniform float uTime;
+  uniform float uScroll;
+  uniform float uIntro;
+  uniform float uSize;
+  uniform vec3 uPointer;
+  attribute float aSeed;
+  varying float vGold;
+  varying float vAlpha;
+  ${NOISE}
+  void main() {
+    vec3 n = normalize(position);
+    float w = wave(n * 2.2 + uTime * 0.35);
+    float near = smoothstep(0.75, 1.0, dot(n, normalize(uPointer)));
+    float r = 1.95 + w * 0.13 + near * 0.28;
+    // Intro gathers the points; scrolling lets them drift apart again
+    r += (1.0 - uIntro) * (1.5 + aSeed * 3.0) + uScroll * (0.6 + aSeed * 2.6);
+    vec4 mv = modelViewMatrix * vec4(n * r, 1.0);
+    float facing = normalize(normalMatrix * n).z;
+    vGold = smoothstep(0.42, 0.85, w) + near * 0.9;
+    vAlpha = mix(0.14, 0.95, smoothstep(-0.5, 0.9, facing)) * uIntro * (1.0 - uScroll * 0.85);
+    gl_PointSize = uSize * (0.7 + aSeed * 0.6 + vGold * 0.7) / -mv.z;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const EVENT_VERTEX = /* glsl */ `
+  uniform float uTime;
+  uniform float uScroll;
+  uniform float uIntro;
+  uniform float uSize;
+  attribute float aSeed;
+  varying float vGold;
+  varying float vAlpha;
+  void main() {
+    // Each event leaves the shell and is pulled into the core
+    float k = fract(uTime * (0.09 + aSeed * 0.08) + aSeed * 7.0);
+    float r = mix(1.95, 0.42, k * k);
+    float a = k * 1.4;
+    vec3 n = normalize(position);
+    n.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * n.xz;
+    vec4 mv = modelViewMatrix * vec4(n * r, 1.0);
+    vGold = 1.0;
+    vAlpha = smoothstep(0.0, 0.15, k) * (1.0 - smoothstep(0.9, 1.0, k)) * uIntro * (1.0 - uScroll);
+    gl_PointSize = uSize * 2.1 / -mv.z;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const POINT_FRAGMENT = /* glsl */ `
+  varying float vGold;
+  varying float vAlpha;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float disc = 1.0 - smoothstep(0.32, 0.5, d);
+    vec3 color = mix(vec3(0.72, 0.70, 0.64), vec3(0.996, 0.82, 0.19), clamp(vGold, 0.0, 1.0));
+    gl_FragColor = vec4(color, disc * vAlpha);
+  }
+`;
+
 /**
- * Lightweight WebGL fallback for the hero — a slowly rotating wireframe icosahedron
- * with a floating gold shard. Swap this component for <Spline scene="..."/>
- * once the Spline scene URL is ready.
+ * Hero visual: a living shell of data points whose events stream into a gold core,
+ * the way a SIEM collects signals. It reacts to the pointer and disperses on scroll.
  */
 export default function HeroScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -20,90 +91,106 @@ export default function HeroScene() {
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-
       const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      const ratio = Math.min(window.devicePixelRatio, 2);
+      renderer.setPixelRatio(ratio);
 
-      // Wireframe orb
-      const geo = new THREE.IcosahedronGeometry(1.85, 3);
-      const wire = new THREE.WireframeGeometry(geo);
-      const mat = new THREE.LineBasicMaterial({ color: 0xe8e4d8, transparent: true, opacity: 0.28 });
-      const mesh = new THREE.LineSegments(wire, mat);
-      scene.add(mesh);
+      const uniforms = {
+        uTime: { value: 0 },
+        uScroll: { value: 0 },
+        uIntro: { value: reduceMotion ? 1 : 0 },
+        uSize: { value: 1 },
+        uPointer: { value: new THREE.Vector3(0.6, 0.5, 1) },
+      };
 
-      // Inner solid subtle
-      const innerGeo = new THREE.IcosahedronGeometry(1.15, 1);
-      const innerMat = new THREE.MeshBasicMaterial({ color: 0x131210, transparent: true, opacity: 0.9 });
-      const inner = new THREE.Mesh(innerGeo, innerMat);
-      scene.add(inner);
+      const cloud = (count: number, vertexShader: string) => {
+        const position = new Float32Array(count * 3);
+        const seed = new Float32Array(count);
+        const golden = Math.PI * (3 - Math.sqrt(5));
+        for (let i = 0; i < count; i++) {
+          const y = 1 - (2 * (i + 0.5)) / count;
+          const r = Math.sqrt(1 - y * y);
+          position.set([Math.cos(golden * i) * r, y, Math.sin(golden * i) * r], i * 3);
+          seed[i] = Math.random();
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
+        geometry.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+        const material = new THREE.ShaderMaterial({
+          uniforms,
+          vertexShader,
+          fragmentShader: POINT_FRAGMENT,
+          transparent: true,
+          depthWrite: false,
+        });
+        const points = new THREE.Points(geometry, material);
+        points.frustumCulled = false;
+        return points;
+      };
 
-      // Gold shard (octahedron)
-      const shardGeo = new THREE.OctahedronGeometry(0.42, 0);
-      const shardMat = new THREE.MeshBasicMaterial({ color: 0xfed130 });
-      const shard = new THREE.Mesh(shardGeo, shardMat);
-      shard.position.set(1.4, 0.6, 0.6);
-      scene.add(shard);
+      const group = new THREE.Group();
+      const shell = cloud(POINTS, SHELL_VERTEX);
+      const events = cloud(EVENTS, EVENT_VERTEX);
+      group.add(shell, events);
+      scene.add(group);
 
-      // Tiny particles
-      const particleGeo = new THREE.BufferGeometry();
-      const particleCount = 260;
-      const positions = new Float32Array(particleCount * 3);
-      for (let i = 0; i < particleCount; i++) {
-        const r = 3.2 + Math.random() * 1.5;
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-        positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-        positions[i * 3 + 2] = r * Math.cos(phi);
-      }
-      particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-      const particleMat = new THREE.PointsMaterial({ color: 0xe8e4d8, size: 0.018, transparent: true, opacity: 0.6 });
-      const particles = new THREE.Points(particleGeo, particleMat);
-      scene.add(particles);
+      // Faceted gold core
+      const coreGeo = new THREE.IcosahedronGeometry(0.46, 0);
+      const coreMat = new THREE.MeshStandardMaterial({
+        color: 0xfed130,
+        emissive: 0x4a3600,
+        roughness: 0.35,
+        metalness: 0.25,
+        flatShading: true,
+      });
+      const core = new THREE.Mesh(coreGeo, coreMat);
+      scene.add(core);
+      const key = new THREE.DirectionalLight(0xffffff, 3.2);
+      key.position.set(2, 3, 4);
+      scene.add(key, new THREE.AmbientLight(0xffe9a8, 0.7));
 
-      // Pull the camera back on narrow (portrait) canvases so the shard,
-      // which drifts out to x≈2, never gets clipped at the edge.
-      const SHARD_REACH = 2.1;
-      const SHARD_DEPTH = 0.6;
       const halfFovTan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      let baseZ = 6.4;
       const fit = () => {
         const w = canvas.clientWidth || 1;
         const h = canvas.clientHeight || 1;
         camera.aspect = w / h;
-        baseZ = Math.max(6.4, SHARD_DEPTH + SHARD_REACH / (halfFovTan * camera.aspect));
-        camera.position.z = baseZ;
+        // Keep the whole shell in frame, whichever side is shorter
+        camera.position.z = 2.5 / (halfFovTan * Math.min(1, camera.aspect));
         camera.updateProjectionMatrix();
+        uniforms.uSize.value = (h * ratio * 0.05) * Math.min(1, camera.aspect);
         renderer.setSize(w, h, false);
       };
       fit();
 
-      // Pointer parallax
-      let px = 0;
-      let py = 0;
+      const target = new THREE.Vector3(0.6, 0.5, 1);
       const onPointer = (e: PointerEvent) => {
         const rect = canvas.getBoundingClientRect();
-        px = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        py = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        target.set(
+          ((e.clientX - rect.left) / rect.width - 0.5) * 2.4,
+          -((e.clientY - rect.top) / rect.height - 0.5) * 2.4,
+          1,
+        );
       };
 
+      const inverse = new THREE.Quaternion();
+      const pointer = target.clone();
       const start = performance.now();
       let raf: number | undefined;
-      const renderFrame = (t: number) => {
-        mesh.rotation.y = t * 0.16;
-        mesh.rotation.x = t * 0.08;
-        inner.rotation.y = -t * 0.24;
-        inner.rotation.z = t * 0.1;
-        particles.rotation.y = t * 0.04;
-        shard.rotation.x = t * 0.9;
-        shard.rotation.y = t * 1.2;
-        shard.position.x = 1.4 + Math.sin(t * 0.7) * 0.15;
-        shard.position.y = 0.6 + Math.cos(t * 0.9) * 0.2;
-
-        camera.position.x += (px * 0.55 - camera.position.x) * 0.04;
-        camera.position.y += (-py * 0.35 - camera.position.y) * 0.04;
-        camera.lookAt(0, 0, 0);
-
+      const renderFrame = (time: number) => {
+        uniforms.uTime.value = time;
+        if (!reduceMotion) {
+          uniforms.uIntro.value = 1 - Math.pow(1 - Math.min(1, time / 1.8), 3);
+          const rect = canvas.getBoundingClientRect();
+          const progress = Math.min(1, Math.max(0, -rect.top / rect.height));
+          uniforms.uScroll.value += (progress - uniforms.uScroll.value) * 0.12;
+        }
+        pointer.lerp(target, 0.06);
+        group.rotation.set(pointer.y * -0.18, time * 0.1 + pointer.x * 0.25, 0);
+        // The shader works in the group's local space
+        inverse.setFromEuler(group.rotation).invert();
+        uniforms.uPointer.value.copy(pointer).applyQuaternion(inverse);
+        core.rotation.set(time * 0.35, time * 0.5, 0);
+        core.scale.setScalar(uniforms.uIntro.value * (1 + Math.sin(time * 1.6) * 0.04) * (1 - uniforms.uScroll.value * 0.7));
         renderer.render(scene, camera);
       };
       const tick = () => {
@@ -140,8 +227,12 @@ export default function HeroScene() {
         observer?.disconnect();
         window.removeEventListener("pointermove", onPointer);
         window.removeEventListener("resize", onResize);
-        [geo, wire, innerGeo, shardGeo, particleGeo].forEach((g) => g.dispose());
-        [mat, innerMat, shardMat, particleMat].forEach((m) => m.dispose());
+        for (const points of [shell, events]) {
+          points.geometry.dispose();
+          points.material.dispose();
+        }
+        coreGeo.dispose();
+        coreMat.dispose();
         renderer.dispose();
       };
     })();
